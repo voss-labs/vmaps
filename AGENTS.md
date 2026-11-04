@@ -26,6 +26,7 @@ This repo is worked through the preset MCP server. `.preset/` is local process s
 - `npm run fix` — autofix lint and formatting
 - `npm run build` — typecheck, then production build into `dist/`
 - `npm run preview` — serve the production build on port 4173
+- `npm run export:unity -- <dir>` — export the campus to `<dir>/campus.glb` for [learn-unity](https://github.com/voss-labs/learn-unity). Needs Google Chrome
 
 ## Layout
 
@@ -33,6 +34,7 @@ This repo is worked through the preset MCP server. `.preset/` is local process s
 - `src/components/campus-viewer.tsx` — Three.js renderer, movement, pointer lock, touch input
 - `src/components/floor-plan.tsx`, `src/components/info-dialogs.tsx` — floor plan card, reference and help dialogs
 - `src/lib/campus/` — the model. `layout.ts` holds the hall, the floor openings and the glass box; `blocks/` one file per block or court; `north-row.ts` and `south-row.ts` their order; `places.ts` the viewpoints; `navigation.ts` the walkable area and obstacle checks; the other files turn the data into meshes
+- `src/export/unity.ts`, `scripts/export-unity.*` — the Unity export: meshes, collision boxes, walkable floors and viewpoints in one glb. Geometry changes reach Unity only after re-exporting
 - `src/components/ui/` — button, dialog and tabs primitives
 - `src/styles.css` — Tailwind theme tokens and app styling
 - `public/reference/` — the four frames from the source video shown in the app
@@ -45,6 +47,7 @@ This repo is worked through the preset MCP server. `.preset/` is local process s
 - File size: 200–400 lines max per file; split when bigger. Known debt from the import: `styles.css` is over the limit. Split it before adding to it
 - Coordinates: Z runs along the main hall from the west wall (-55) to the M block end (+55), X across it (A to D on +x), Y is height above Level 1; floors are 4 m apart and eye height is the floor plus 1.65. `layout.ts` explains the local coordinates used inside each block
 - Obstacles come from the layout: a piece blocks the visitor only when it is marked `solid`. Keep `solid` on anything people cannot walk through at Level 1
+- Walkable floors come from `FLOORS` and from pieces and openings marked `walk: true`. `buildCampus` returns them as `floors`, and the viewer and the Unity export both read that list
 - Assets load through `import.meta.env.BASE_URL`, and `base: "./"` in `vite.config.ts` keeps subdirectory hosting working
 - Every WebGL or pointer-lock failure has a visible fallback: an error message, or drag-to-look
 

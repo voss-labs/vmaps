@@ -26,13 +26,14 @@ Open http://localhost:5173 and press Start walking. Node 22.13 or newer.
 
 ## Scripts
 
-| Script            | What it does                                |
-| ----------------- | ------------------------------------------- |
-| `npm run dev`     | Dev server on port 5173                     |
-| `npm run build`   | Typecheck and production build into `dist/` |
-| `npm run preview` | Serve the production build on port 4173     |
-| `npm run check`   | Typecheck, lint and format check            |
-| `npm run fix`     | Autofix lint and formatting                 |
+| Script                          | What it does                                                                                              |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                   | Dev server on port 5173                                                                                   |
+| `npm run build`                 | Typecheck and production build into `dist/`                                                               |
+| `npm run preview`               | Serve the production build on port 4173                                                                   |
+| `npm run check`                 | Typecheck, lint and format check                                                                          |
+| `npm run fix`                   | Autofix lint and formatting                                                                               |
+| `npm run export:unity -- <dir>` | Export the campus to `<dir>/campus.glb` for the Unity walkaround (default `export/`; needs Google Chrome) |
 
 ## Controls
 
@@ -53,6 +54,7 @@ Open http://localhost:5173 and press Start walking. Node 22.13 or newer.
 - Level 1 of the main building at an estimated scale (about 110 by 36 m): blocks A to G with their feature volumes and signs, the exam department, the stair tower and blue recess, the C block canteen, Nescafe, the glass box on its platform, the main gate and Gate 2
 - Four openings in the floor down to the ground-floor labs, two with stairs, each with a low parapet, a handrail and benches
 - Two canteens to walk into: Cafeteria C-101 in C block, and the M block canteen down the steps at the east end
+- Three staircases to walk: down to the labs along G, the stairwell between C and F, and up the stair tower beside G to its top landing
 - First-person keyboard navigation and mouse look on Level 1, with collisions and drag-to-look as the fallback
 - Rotatable 3D overview with block letters and place names, and a live position marker on the floor plan
 - Seven viewpoint shortcuts and four reference frames from an earlier video
@@ -83,8 +85,18 @@ src/
     dev-view.ts          keeps the camera in place across edits in dev
     webmcp.ts            optional WebMCP viewpoint tool
     utils.ts             class-name helper
+  export/unity.ts        builds the campus into the glb for Unity
+scripts/                 runs that export in headless Chrome
 public/reference/        four frames from the source video
 docs/                    model notes and the development guide
+```
+
+## Unity
+
+The same campus is a world in [learn-unity](https://github.com/voss-labs/learn-unity), where VOSS Labs students learn Unity. This repo stays the single source of truth: change the campus here, then export it from a checkout next to learn-unity.
+
+```bash
+npm run export:unity -- ../learn-unity/Assets/Worlds/Campus
 ```
 
 ## Deploying
