@@ -26,7 +26,7 @@ This repo is worked through the preset MCP server. `.preset/` is local process s
 - `npm run fix` — autofix lint and formatting
 - `npm run build` — typecheck, then production build into `dist/`
 - `npm run preview` — serve the production build on port 4173
-- `npm run export:unity -- <dir>` — export the campus to `<dir>/campus.glb` for [learn-unity](https://github.com/voss-labs/learn-unity). Needs Google Chrome
+- `npm run export:unity -- <dir>` — export the campus to `<dir>/campus.glb` and `<dir>/textures/` for [learn-unity](https://github.com/voss-labs/learn-unity). Needs Google Chrome
 
 ## Layout
 

@@ -26,14 +26,14 @@ Open http://localhost:5173 and press Start walking. Node 22.13 or newer.
 
 ## Scripts
 
-| Script                          | What it does                                                                                              |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                   | Dev server on port 5173                                                                                   |
-| `npm run build`                 | Typecheck and production build into `dist/`                                                               |
-| `npm run preview`               | Serve the production build on port 4173                                                                   |
-| `npm run check`                 | Typecheck, lint and format check                                                                          |
-| `npm run fix`                   | Autofix lint and formatting                                                                               |
-| `npm run export:unity -- <dir>` | Export the campus to `<dir>/campus.glb` for the Unity walkaround (default `export/`; needs Google Chrome) |
+| Script                          | What it does                                                                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                   | Dev server on port 5173                                                                                                         |
+| `npm run build`                 | Typecheck and production build into `dist/`                                                                                     |
+| `npm run preview`               | Serve the production build on port 4173                                                                                         |
+| `npm run check`                 | Typecheck, lint and format check                                                                                                |
+| `npm run fix`                   | Autofix lint and formatting                                                                                                     |
+| `npm run export:unity -- <dir>` | Export the campus to `<dir>/campus.glb` and `<dir>/textures/` for the Unity walkaround (default `export/`; needs Google Chrome) |
 
 ## Controls
 
