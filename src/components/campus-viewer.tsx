@@ -300,7 +300,7 @@ export const CampusViewer = forwardRef<ViewerHandle, Props>(
             ]) {
               const x = camera.position.x + mx,
                 z = camera.position.z + mz
-              const y = surfaceHeight(x, z, ground)
+              const y = surfaceHeight(x, z, ground, campus.floors)
               if (y !== null && !isBlocked(x, z, y, campus.obstacles)) {
                 camera.position.x = x
                 camera.position.z = z

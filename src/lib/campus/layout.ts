@@ -51,6 +51,7 @@ export const VOIDS: Void[] = [
     d: 13.5,
     stairs: "west",
     benches: "north",
+    walk: true,
   },
   { name: "Opening in front of B", x: 2.5, z: -17.5, w: 2.8, d: 5 },
   { name: "Opening by the SUCCESS wall", x: 6.1, z: -0.5, w: 3, d: 4 },
@@ -69,6 +70,7 @@ export const VOIDS: Void[] = [
       [[3.2, 10.05], [3.2, 12.5], 0, -1.5],
       [[3.2, 14], [3.2, 20], -1.5, -4],
     ],
+    walk: true,
   },
   {
     name: "Opening between D and E",

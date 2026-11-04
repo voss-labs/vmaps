@@ -24,6 +24,7 @@ Common corrections:
 - Add something: copy a similar piece. Piece kinds are listed in `types.ts`.
 - Build a room inside a block: set `hollow: [along from, along to]` so Level 1 is left open there, then add `wall` pieces (they block only along their length, so angled walls work), `solid` boxes for the parts nobody walks into, and furniture: `dining` (a table with chairs; square, round or bar), `booth`, `counter`, `pendants` and `fan`. `blocks/c-canteen.ts` is the worked example.
 - Make a new area walkable: add a rectangle to `FLOORS` in `layout.ts`, flat at one height or rising across it like stairs. Pieces for an area below Level 1 are placed with the builder's base set to that floor, so their heights are above their own floor.
+- Make stairs walkable: set `walk: true` on a `flight` or `stairs` piece and on the `box` landings it meets; the builder turns each into a walkable floor and stops the flight being solid. On an opening in `VOIDS`, `walk: true` does the same for its stairs, landings and the floor at the bottom, opens the gap in the guard and cuts the opening out of the Level 1 floor. Today the stairs down to the labs along G, the stairwell between C and F, and the stair tower are walkable.
 
 A piece blocks the visitor only when it has `solid: true`. Blocks, openings, stairs, tables and benches are solid already.
 

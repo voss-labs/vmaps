@@ -88,7 +88,7 @@ export function placePiece(kit: Kit, p: Piece, f: Frame) {
         p.at[1],
         f.z(p.at[2]),
         p.mat,
-        { solid: p.solid }
+        { solid: p.solid, walk: p.walk }
       )
       break
     case "bulge":
@@ -112,11 +112,14 @@ export function placePiece(kit: Kit, p: Piece, f: Frame) {
         p.y[0],
         p.y[1],
         p.width,
-        { look: p.look }
+        { look: p.look, walk: p.walk }
       )
       break
     case "flight":
-      kit.stairs(w(p.from), w(p.to), p.y[0], p.y[1], p.width, { look: p.look })
+      kit.stairs(w(p.from), w(p.to), p.y[0], p.y[1], p.width, {
+        look: p.look,
+        walk: p.walk,
+      })
       break
     case "stairTower":
       stairTower(kit, f, p.at, p.levels, p.width, p.run)

@@ -1,8 +1,10 @@
 import * as THREE from "three"
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"
 import { createMaterials } from "./materials"
+import { metreBox } from "./geometry"
 import { createText } from "./text"
 import type { MatName, Obstacle, Vec2, Vec3 } from "./types"
+import { createWalkways } from "./walkways"
 
 const NO_SHADOW: MatName[] = [
   "floor",
@@ -14,25 +16,6 @@ const NO_SHADOW: MatName[] = [
   "screen",
   "light",
 ]
-
-// Box UVs are scaled to metres so tiled textures keep their real size on any box.
-function metreBox(w: number, h: number, d: number) {
-  const geo = new THREE.BoxGeometry(w, h, d)
-  const uv = geo.getAttribute("uv") as THREE.BufferAttribute
-  const faces: Vec2[] = [
-    [d, h],
-    [d, h],
-    [w, d],
-    [w, d],
-    [w, h],
-    [w, h],
-  ]
-  for (let i = 0; i < 24; i++) {
-    const [su, sv] = faces[Math.floor(i / 4)]
-    uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv)
-  }
-  return geo
-}
 
 export type Kit = ReturnType<typeof createKit>
 
@@ -50,6 +33,7 @@ export function createKit(scene: THREE.Scene) {
   const obstacles: Obstacle[] = []
   // Height of the floor being furnished; pieces give heights above it.
   let base = 0
+  const walkways = createWalkways(() => base)
 
   function put(
     geo: THREE.BufferGeometry,
@@ -95,15 +79,25 @@ export function createKit(scene: THREE.Scene) {
     y: number,
     z: number,
     mat: MatName,
-    o: { solid?: boolean; yaw?: number; group?: THREE.Group } = {}
+    o: {
+      solid?: boolean
+      walk?: boolean
+      yaw?: number
+      group?: THREE.Group
+    } = {}
   ) {
     const yaw = o.yaw ?? 0
     put(metreBox(w, h, d), mat, x, y, z, yaw, o.group)
-    if (o.solid) {
-      const c = Math.abs(Math.cos(yaw)),
-        s = Math.abs(Math.sin(yaw))
-      solid(x, z, w * c + d * s, w * s + d * c, y - h / 2, y + h / 2)
-    }
+    const c = Math.abs(Math.cos(yaw)),
+      s = Math.abs(Math.sin(yaw))
+    const [ew, ed] = [w * c + d * s, w * s + d * c]
+    if (o.solid) solid(x, z, ew, ed, y - h / 2, y + h / 2)
+    if (o.walk)
+      walkways.flat(
+        [x - ew / 2, x + ew / 2],
+        [z - ed / 2, z + ed / 2],
+        y + h / 2
+      )
   }
   /** A rectangular member from a to b; its width stays horizontal. */
   function beam(a: Vec3, b: Vec3, w: number, h: number, mat: MatName) {
@@ -245,7 +239,12 @@ export function createKit(scene: THREE.Scene) {
     y0: number,
     y1: number,
     width: number,
-    o: { solid?: boolean; look?: "steel" | "concrete"; rails?: boolean } = {}
+    o: {
+      solid?: boolean
+      walk?: boolean
+      look?: "steel" | "concrete"
+      rails?: boolean
+    } = {}
   ) {
     const n = Math.max(2, Math.round(Math.abs(y1 - y0) / 0.165))
     const dx = b[0] - a[0],
@@ -307,7 +306,8 @@ export function createKit(scene: THREE.Scene) {
           y0,
           y1
         )
-    if (o.solid !== false)
+    if (o.walk) walkways.flight(a, b, y0, y1, width)
+    if (o.solid ?? !o.walk)
       bounds(
         [
           [a[0] + ox, a[1] + oz],
@@ -370,6 +370,7 @@ export function createKit(scene: THREE.Scene) {
     roof,
     labels,
     obstacles,
+    floors: walkways.floors,
     put,
     solid,
     bounds,

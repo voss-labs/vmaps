@@ -64,7 +64,14 @@ export type Face = "out" | "west" | "east" | "north" | "south"
   and [x, z].
 */
 export type Piece = (
-  | { kind: "box"; at: Vec3; size: Vec3; mat: MatName; solid?: boolean }
+  | {
+      kind: "box"
+      at: Vec3
+      size: Vec3
+      mat: MatName
+      solid?: boolean
+      walk?: boolean
+    }
   | {
       kind: "bulge"
       along: Vec2
@@ -84,6 +91,7 @@ export type Piece = (
       y: Vec2
       width: number
       look?: "steel" | "concrete"
+      walk?: boolean
     }
   | {
       kind: "flight"
@@ -92,6 +100,7 @@ export type Piece = (
       y: Vec2
       width: number
       look?: "steel" | "concrete"
+      walk?: boolean
     }
   | {
       kind: "stairTower"
@@ -310,6 +319,8 @@ export type Void = {
   open?: ("north" | "south" | "east" | "west")[]
   /** Only a hole in the floor; the room below builds its own walls. */
   bare?: boolean
+  /** Visitors can take the stairs down and walk the floor at the bottom. */
+  walk?: boolean
 }
 
 /** The glass box between D and E, its platform and the stair under it (world coordinates). */

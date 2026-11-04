@@ -10,6 +10,7 @@ const storey = (y: number): Piece[] => [
     y: [y, y + 2],
     width: 1.5,
     look: "concrete",
+    walk: true,
   },
   {
     name: "Half-landing",
@@ -17,6 +18,7 @@ const storey = (y: number): Piece[] => [
     at: [2.2, y + 1.9, 2],
     size: [1.4, 0.2, 3.8],
     mat: "plaster",
+    walk: true,
   },
   {
     kind: "railPath",
@@ -34,6 +36,7 @@ const storey = (y: number): Piece[] => [
     y: [y + 2, y + 4],
     width: 1.5,
     look: "concrete",
+    walk: true,
   },
   {
     name: "Floor landing",
@@ -41,6 +44,7 @@ const storey = (y: number): Piece[] => [
     at: [-2.8, y + 3.9, 2],
     size: [1.4, 0.2, 3.8],
     mat: "plaster",
+    walk: true,
   },
 ]
 

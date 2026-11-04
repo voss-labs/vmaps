@@ -5,6 +5,7 @@ import { bench } from "./props"
 import type { Vec2, Void } from "./types"
 
 const WALL = 0.3
+const HOLE_STRIP = 0.5
 
 /** World (x, z) outline of an opening. */
 export function outline(v: Void): Vec2[] {
@@ -86,7 +87,9 @@ function opening(kit: Kit, v: Void) {
     Math.max(...xs) - Math.min(...xs),
     Math.max(...zs) - Math.min(...zs),
   ]
-  kit.box(w + 0.4, 0.3, d + 0.4, cx, LABS - 0.15, cz, "labFloor")
+  kit.box(w + 0.4, 0.3, d + 0.4, cx, LABS - 0.15, cz, "labFloor", {
+    walk: v.walk,
+  })
   const entry = entryOf(v)
   for (let i = 0; i < pts.length; i++) {
     const a = pts[i],
@@ -118,10 +121,11 @@ function opening(kit: Kit, v: Void) {
       const [near, far] = t0 < t1 ? [entry[0], entry[1]] : [entry[1], entry[0]]
       guard(a, near)
       guard(far, b)
-      kit.bounds([near, far], LABS, 1)
+      if (!v.walk) kit.bounds([near, far], LABS, 1)
     } else guard(a, b)
   }
-  if (!v.points) kit.solid(v.x, v.z, v.w + WALL * 2, v.d + WALL * 2, LABS, 1)
+  if (!v.points && !v.walk)
+    kit.solid(v.x, v.z, v.w + WALL * 2, v.d + WALL * 2, LABS, 1)
   stairsFor(kit, v)
   benchesFor(kit, v)
 }
@@ -130,7 +134,7 @@ function stairsFor(kit: Kit, v: Void) {
   const LABS = -(v.depth ?? FLOOR_HEIGHT)
   if (v.flights) {
     for (const [a, b, y0, y1] of v.flights) {
-      kit.stairs(a, b, y0, y1, 1.6, { solid: false })
+      kit.stairs(a, b, y0, y1, 1.6, { solid: false, walk: v.walk })
       if (y1 > LABS + 0.01)
         kit.box(
           1.6,
@@ -139,7 +143,8 @@ function stairsFor(kit: Kit, v: Void) {
           b[0],
           y1 - 0.1,
           b[1] + Math.sign(b[1] - a[1]) * 0.7,
-          "chequer"
+          "chequer",
+          { walk: v.walk }
         )
     }
     return
@@ -149,7 +154,10 @@ function stairsFor(kit: Kit, v: Void) {
   const run = Math.min(v.d - 0.4, 7)
   const top = v.stairs === "west" ? v.z + v.d / 2 - 0.05 : v.z - v.d / 2 + 0.05
   const bottom = v.stairs === "west" ? top - run : top + run
-  kit.stairs([v.x, top], [v.x, bottom], 0, LABS, width, { solid: false })
+  kit.stairs([v.x, top], [v.x, bottom], 0, LABS, width, {
+    solid: false,
+    walk: v.walk,
+  })
 }
 
 function benchesFor(kit: Kit, v: Void) {
@@ -163,6 +171,31 @@ function benchesFor(kit: Kit, v: Void) {
   for (const s of sides)
     if (alongZ) bench(kit, [v.x + s * (v.w / 2 + WALL + 0.25), v.z], len, true)
     else bench(kit, [v.x, v.z + s * (v.d / 2 + WALL + 0.25)], len, false)
+}
+
+// Where a walkable opening cuts the Level 1 floor: its outline covered by strips along the hall.
+export function holes(): { x: Vec2; z: Vec2 }[] {
+  return VOIDS.filter((v) => v.walk).flatMap((v) => {
+    const pts = outline(v)
+    const zs = pts.map((p) => p[1])
+    const [z0, z1] = [Math.min(...zs), Math.max(...zs)]
+    const n = Math.max(1, Math.ceil((z1 - z0) / HOLE_STRIP))
+    return Array.from({ length: n }, (_, i) => {
+      const za = z0 + ((z1 - z0) * i) / n,
+        zb = z0 + ((z1 - z0) * (i + 1)) / n
+      const xs = pts.flatMap((p, j) => {
+        const q = pts[(j + 1) % pts.length]
+        const hits = [za, zb]
+          .filter((z) => (p[1] - z) * (q[1] - z) <= 0 && p[1] !== q[1])
+          .map((z) => p[0] + ((q[0] - p[0]) * (z - p[1])) / (q[1] - p[1]))
+        return p[1] >= za && p[1] <= zb ? [...hits, p[0]] : hits
+      })
+      return {
+        x: [Math.min(...xs), Math.max(...xs)] as Vec2,
+        z: [za, zb] as Vec2,
+      }
+    })
+  })
 }
 
 export function openings(kit: Kit) {
